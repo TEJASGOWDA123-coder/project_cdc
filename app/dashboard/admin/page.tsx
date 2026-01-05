@@ -136,110 +136,128 @@ export default function AdminDashboard() {
         )
 
     const stats = [
-        { label: "Pending", value: requests.filter(r => r.status === 'Submitted').length, icon: Clock, color: "text-blue-600", bg: "bg-blue-50" },
-        { label: "Reviewing", value: requests.filter(r => r.status === 'Under Review').length, icon: Activity, color: "text-amber-600", bg: "bg-amber-50" },
-        { label: "Resolved", value: requests.filter(r => r.status === 'Resolved').length, icon: CheckCircle, color: "text-emerald-600", bg: "bg-emerald-50" },
-        { label: "Forwarded", value: requests.filter(r => r.status === 'Forwarded').length, icon: ArrowRight, color: "text-indigo-600", bg: "bg-indigo-50" },
+        { label: "Pending", value: requests.filter(r => r.status === 'Submitted').length, icon: Clock, color: "text-blue-600", bg: "bg-blue-50/50" },
+        { label: "Reviewing", value: requests.filter(r => r.status === 'Under Review').length, icon: Activity, color: "text-amber-600", bg: "bg-amber-50/50" },
+        { label: "Resolved", value: requests.filter(r => r.status === 'Resolved').length, icon: CheckCircle, color: "text-emerald-600", bg: "bg-emerald-50/50" },
+        { label: "Escalated", value: requests.filter(r => r.status === 'Forwarded').length, icon: ArrowRight, color: "text-indigo-600", bg: "bg-indigo-50/50" },
     ]
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
-            {/* View Details Modal */}
+        <div className="space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000 pb-32 relative">
+            {/* Atmospheric Background Geometry */}
+            <div className="absolute inset-0 z-0 pointer-events-none -mt-40">
+                <div className="absolute top-[-5%] left-[-5%] w-[50%] h-[50%] bg-blue-600/5 blur-[120px] rounded-full animate-pulse" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/5 blur-[120px] rounded-full animate-pulse delay-1000" />
+            </div>
+
+            {/* Case Registry Modal (Detailed View) */}
             {showDetailsModal && selectedRequest && (
-                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 font-sans">
-                    <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
-                        <div className="bg-slate-50 border-b border-slate-200 p-8 flex items-center justify-between">
-                            <div>
-                                <h3 className="text-2xl font-bold text-slate-900">Request Details</h3>
-                                <p className="text-slate-500 font-medium text-sm mt-1">Reviewing USN: <span className="text-blue-600 font-bold">{selectedRequest.usn}</span></p>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-3xl flex items-center justify-center z-[100] p-6 font-sans border-0 shadow-none">
+                    <div className="bg-[#050914] rounded-[3.5rem] shadow-[0_64px_256px_-32px_rgba(0,0,0,0.8)] max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-white/10 animate-in zoom-in-95 duration-500 relative">
+                        {/* Modal Background Pattern */}
+                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#3b82f6 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+
+                        <div className="bg-white/[0.02] p-12 flex items-center justify-between text-white border-b border-white/5 relative z-10">
+                            <div className="relative z-10">
+                                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-600/10 text-blue-400 text-[10px] font-black uppercase tracking-[0.4em] mb-4 border border-blue-500/20">
+                                    Operational Review Protocol
+                                </span>
+                                <h2 className="text-4xl font-black tracking-tighter leading-none uppercase">Case Registry</h2>
+                                <p className="text-slate-500 font-bold mt-2 uppercase tracking-widest text-[10px]">Identifier: {selectedRequest.usn}</p>
                             </div>
-                            <button onClick={() => setShowDetailsModal(false)} className="h-10 w-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-slate-600 transition-colors shadow-sm">
-                                <X className="h-6 w-6" />
+                            <button onClick={() => setShowDetailsModal(false)} className="relative z-10 h-16 w-16 flex items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-white hover:bg-blue-600 transition-all hover:rotate-90">
+                                <X className="h-8 w-8" />
                             </button>
                         </div>
 
-                        <div className="p-8 space-y-8 overflow-y-auto">
-                            <div className="grid grid-cols-2 gap-8">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none block mb-1">Student Name</label>
-                                    <p className="text-slate-900 font-bold text-lg leading-tight">{selectedRequest.name}</p>
+                        <div className="p-12 space-y-12 overflow-y-auto bg-transparent flex-1 scrollbar-hide relative z-10">
+                            <div className="grid grid-cols-2 gap-12">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] block">Principle Identity</label>
+                                    <p className="text-white font-black text-3xl tracking-tighter uppercase">{selectedRequest.name}</p>
                                 </div>
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none block mb-1">Status</label>
+                                <div className="space-y-2 text-right">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] block">Operational State</label>
                                     <div>
-                                        <span className={cn("px-3 py-1 rounded-full text-xs font-bold border", getStatusStyles(selectedRequest.status))}>
+                                        <span className={cn("px-6 py-2.5 rounded-full text-[10px] font-black uppercase tracking-[0.3em] border shadow-2xl inline-block", getStatusStyles(selectedRequest.status))}>
                                             {selectedRequest.status}
                                         </span>
                                     </div>
                                 </div>
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none block mb-1">Email Address</label>
-                                    <p className="text-slate-600 font-semibold text-sm">{selectedRequest.email}</p>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] block">Encrypted Endpoint</label>
+                                    <p className="text-slate-400 font-bold text-sm bg-white/5 px-4 py-2 rounded-xl inline-block border border-white/5">{selectedRequest.email}</p>
                                 </div>
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none block mb-1">Submission Date</label>
-                                    <p className="text-slate-600 font-semibold text-sm">{new Date(selectedRequest.created_at).toLocaleDateString()}</p>
+                                <div className="space-y-2 text-right">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] block">Transaction Timestamp</label>
+                                    <p className="text-slate-400 font-bold text-sm px-4 py-2 rounded-xl inline-block bg-white/5 border border-white/5">{new Date(selectedRequest.created_at).toLocaleDateString()}</p>
                                 </div>
                             </div>
 
-                            <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 block">Reason for Request</label>
-                                <p className="text-slate-700 font-medium leading-relaxed italic">"{selectedRequest.reason}"</p>
+                            <div className="p-12 bg-white/[0.03] rounded-[3rem] border border-white/5 space-y-4 shadow-2xl relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/5 blur-3xl opacity-50" />
+                                <label className="text-[10px] font-black text-blue-500/60 uppercase tracking-[0.4em] block relative z-10">Official Petition Narrative</label>
+                                <p className="text-slate-300 font-bold leading-relaxed text-2xl tracking-tight italic opacity-90 relative z-10">"{selectedRequest.reason}"</p>
                             </div>
 
-                            {/* Supporting Document Section */}
-                            <div className="space-y-3">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Supporting Evidence</label>
+                            {/* Electronic Evidence Hub */}
+                            <div className="space-y-8">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] block">Supporting Evidence Protocol</label>
                                 {selectedRequest.file_url ? (
-                                    <div className="flex items-center justify-between p-4 bg-blue-50/50 rounded-2xl border border-blue-100 group">
-                                        <div className="flex items-center gap-4">
-                                            <div className="h-12 w-12 bg-white rounded-xl flex items-center justify-center text-blue-600 shadow-sm border border-blue-100 group-hover:scale-110 transition-transform">
-                                                <FileText className="h-6 w-6" />
+                                    <div className="flex items-center justify-between p-10 bg-slate-950 rounded-[3rem] border border-white/5 group shadow-2xl relative overflow-hidden">
+                                        <div className="absolute right-0 top-0 h-full w-48 bg-gradient-to-l from-blue-600/10 to-transparent pointer-events-none" />
+                                        <div className="flex items-center gap-8 relative z-10">
+                                            <div className="h-20 w-20 bg-blue-600 rounded-3xl flex items-center justify-center text-white shadow-[0_0_40px_rgba(37,99,235,0.4)] group-hover:scale-110 transition-all duration-500">
+                                                <FileText className="h-10 w-10" />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-bold text-slate-900">Attachment Filed</p>
-                                                <p className="text-[10px] text-blue-600 font-black uppercase tracking-wider">Document Protocol Active</p>
+                                                <p className="text-sm font-black text-white uppercase tracking-widest leading-none mb-2">Exhibit Authenticated</p>
+                                                <p className="text-[10px] text-blue-400 font-black uppercase tracking-[0.3em]">Ready for Verification</p>
                                             </div>
                                         </div>
                                         <Button
                                             onClick={() => window.open(selectedRequest.file_url, '_blank')}
-                                            variant="outline"
-                                            className="h-10 border-blue-200 text-blue-600 font-bold hover:bg-white gap-2"
+                                            className="h-16 bg-white hover:bg-blue-600 hover:text-white text-slate-900 font-black uppercase tracking-widest text-xs gap-4 px-12 rounded-2xl shadow-2xl transition-all active:scale-95 z-10"
                                         >
-                                            <ExternalLink className="h-4 w-4" /> View Document
+                                            <ExternalLink className="h-6 w-6" /> Execute View
                                         </Button>
                                     </div>
                                 ) : (
-                                    <div className="p-4 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center">
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No Electronic Evidence Provided</p>
+                                    <div className="p-16 border-2 border-dashed border-white/5 rounded-[3.5rem] flex flex-col items-center justify-center bg-white/[0.01]">
+                                        <div className="h-20 w-20 bg-white/5 rounded-3xl flex items-center justify-center text-slate-700 mb-8 border border-white/5">
+                                            <FileText className="h-10 w-10" />
+                                        </div>
+                                        <p className="text-[11px] font-black text-slate-700 uppercase tracking-[0.6em]">Zero Supporting Documentation detected</p>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Comment Thread</label>
-                                    <Button variant="ghost" size="sm" className="h-8 text-blue-600 font-bold hover:bg-blue-50" onClick={() => setShowCommentModal(true)}>
-                                        <MessageSquare className="h-4 w-4 mr-2" /> Add Response
+                            <div className="space-y-12 pb-8">
+                                <div className="flex items-center justify-between border-b border-white/5 pb-8">
+                                    <label className="text-[11px] font-black text-white uppercase tracking-[0.5em]">Internal Ledger Buffer</label>
+                                    <Button variant="ghost" className="h-14 text-blue-500 font-black uppercase tracking-widest text-[11px] hover:bg-blue-600 hover:text-white px-10 rounded-2xl border border-white/5 transition-all shadow-2xl" onClick={() => setShowCommentModal(true)}>
+                                        <MessageSquare className="h-6 w-6 mr-4" /> Add Protocol Note
                                     </Button>
                                 </div>
-                                <div className="space-y-4">
+                                <div className="space-y-10">
                                     {activeComments.length === 0 ? (
-                                        <div className="text-center py-8 border-2 border-dashed border-slate-100 rounded-2xl">
-                                            <p className="text-sm text-slate-400 font-bold italic font-sans tracking-tight">No internal transitions logged.</p>
+                                        <div className="text-center py-20 border-2 border-dashed border-white/5 rounded-[3rem] bg-white/[0.01]">
+                                            <p className="text-[10px] text-slate-700 font-black tracking-[0.6em] uppercase text-center opacity-60">No internal transitions logged</p>
                                         </div>
                                     ) : (
                                         activeComments.map((c) => (
-                                            <div key={c.id} className="flex gap-4">
-                                                <div className="h-10 w-10 rounded-xl bg-blue-100 flex-shrink-0 flex items-center justify-center text-blue-600 font-extrabold text-xs">
+                                            <div key={c.id} className="flex gap-10 group">
+                                                <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/10 flex-shrink-0 flex items-center justify-center text-blue-500 font-black text-xl shadow-2xl group-hover:bg-blue-600 group-hover:text-white transition-all duration-500 font-sans">
                                                     {c.author.charAt(0)}
                                                 </div>
-                                                <div className="flex-1 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-                                                    <div className="flex items-center justify-between mb-1">
-                                                        <span className="text-sm font-bold text-slate-900">{c.author}</span>
-                                                        <span className="text-[10px] text-slate-400 font-bold">{new Date(c.timestamp).toLocaleString()}</span>
+                                                <div className="flex-1 bg-white/[0.03] border border-white/10 rounded-[2.5rem] p-10 shadow-2xl hover:bg-white/[0.05] transition-all duration-300 relative overflow-hidden">
+                                                    <div className="flex items-center justify-between mb-4">
+                                                        <span className="text-xs font-black text-white uppercase tracking-tighter flex items-center gap-3">
+                                                            {c.author}
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-500 font-black uppercase tracking-[0.2em]">{new Date(c.timestamp).toLocaleDateString()}</span>
                                                     </div>
-                                                    <p className="text-sm text-slate-600 font-medium">{c.text}</p>
+                                                    <p className="text-[16px] text-slate-400 font-bold leading-relaxed">{c.text}</p>
                                                 </div>
                                             </div>
                                         ))
@@ -248,44 +266,48 @@ export default function AdminDashboard() {
                             </div>
                         </div>
 
-                        <div className="p-8 bg-slate-50 border-t border-slate-200 flex gap-4">
+                        <div className="p-12 bg-white/[0.02] border-t border-white/5 flex gap-8 relative z-10">
                             {selectedRequest.status === 'Submitted' && (
-                                <Button onClick={() => updateStatus(selectedRequest.id, 'Under Review')} className="flex-1 h-12">
-                                    Begin Review
+                                <Button onClick={() => updateStatus(selectedRequest.id, 'Under Review')} className="flex-1 h-20 bg-blue-600 hover:bg-black text-white shadow-2xl font-black uppercase tracking-[0.3em] text-[11px] rounded-[1.8rem] border border-blue-500/50 hover:border-white/20 transition-all">
+                                    Authorize Analysis start
                                 </Button>
                             )}
                             {selectedRequest.status !== 'Forwarded' && selectedRequest.status !== 'Resolved' && (
-                                <Button onClick={() => updateStatus(selectedRequest.id, 'Forwarded')} variant="secondary" className="flex-1 h-12 border border-blue-200">
-                                    Escalate to Super Admin
+                                <Button onClick={() => updateStatus(selectedRequest.id, 'Forwarded')} variant="secondary" className="flex-1 h-20 bg-white/5 border border-white/10 text-white hover:bg-white/10 font-black uppercase tracking-[0.3em] text-[11px] rounded-[1.8rem] transition-all">
+                                    Escalate to Executive Hub
                                 </Button>
                             )}
-                            <Button onClick={() => setShowDetailsModal(false)} variant="outline" className="h-12 border-slate-200">
-                                Close Portal
+                            <Button onClick={() => setShowDetailsModal(false)} variant="ghost" className="h-20 border-0 text-slate-500 font-black uppercase tracking-widest text-[11px] px-12 hover:text-white transition-colors">
+                                Close Terminal
                             </Button>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Comment Modal */}
+            {/* Internal Memo Modal */}
             {showCommentModal && selectedRequest && (
-                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4 font-sans">
-                    <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-8 border border-slate-200 animate-in zoom-in-95 duration-200">
-                        <div className="flex items-center justify-between mb-8">
-                            <h3 className="text-xl font-bold text-slate-900">Add Internal Comment</h3>
-                            <button onClick={() => setShowCommentModal(false)} className="text-slate-400 hover:text-slate-600">
-                                <X className="h-6 w-6" />
+                <div className="fixed inset-0 bg-black/70 backdrop-blur-3xl flex items-center justify-center z-[110] p-6 font-sans uppercase">
+                    <div className="bg-[#050914] rounded-[4rem] shadow-[0_64px_256px_-32px_rgba(0,0,0,1)] max-w-lg w-full p-16 border border-white/10 animate-in zoom-in-95 duration-200">
+                        <div className="flex items-center justify-between mb-12">
+                            <div>
+                                <h3 className="text-4xl font-black text-white tracking-tighter uppercase leading-none">Protocol note</h3>
+                                <p className="text-[10px] font-black text-blue-500 uppercase tracking-[0.5em] mt-3">Registry Log protocol</p>
+                            </div>
+                            <button onClick={() => setShowCommentModal(false)} className="h-14 w-14 flex items-center justify-center rounded-2xl bg-white/5 hover:bg-blue-600 text-slate-400 hover:text-white transition-all">
+                                <X className="h-8 w-8" />
                             </button>
                         </div>
 
-                        <div className="space-y-6">
-                            <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 flex items-center gap-4">
-                                <div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                        <div className="space-y-12">
+                            <div className="bg-white/5 p-8 rounded-[2.5rem] border border-white/5 flex items-center gap-6 shadow-2xl relative overflow-hidden group">
+                                <div className="absolute inset-0 bg-blue-600/5 blur-3xl group-hover:bg-blue-600/10 transition-colors" />
+                                <div className="h-16 w-16 rounded-[1.25rem] bg-blue-600 flex items-center justify-center text-white font-black text-xl shadow-2xl relative z-10 font-sans">
                                     {selectedRequest.name.charAt(0)}
                                 </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-900">{selectedRequest.name}</p>
-                                    <p className="text-xs text-blue-600 font-bold uppercase tracking-wider">{selectedRequest.usn}</p>
+                                <div className="flex flex-col relative z-10">
+                                    <p className="text-lg font-black text-white leading-none uppercase tracking-tighter">{selectedRequest.name}</p>
+                                    <p className="text-[10px] text-blue-400 font-black uppercase tracking-[0.3em] mt-2">{selectedRequest.usn}</p>
                                 </div>
                             </div>
 
@@ -293,122 +315,128 @@ export default function AdminDashboard() {
                                 autoFocus
                                 value={comment}
                                 onChange={(e) => setComment(e.target.value)}
-                                placeholder="Type your observation here..."
-                                className="w-full border-2 border-slate-100 rounded-2xl p-5 focus:border-blue-600/30 focus:outline-none focus:ring-4 focus:ring-blue-600/5 resize-none h-44 text-slate-700 font-medium transition-all bg-slate-50/50 focus:bg-white"
+                                placeholder="Enter operational instructions..."
+                                className="w-full border border-white/10 rounded-[2.5rem] p-10 focus:border-blue-500/30 focus:outline-none focus:ring-8 focus:ring-blue-500/5 resize-none h-64 text-white font-black text-xl transition-all bg-white/5 placeholder:text-slate-700 tracking-tight"
                             />
 
-                            <div className="flex gap-4">
-                                <Button onClick={submitComment} className="flex-1 h-12 shadow-lg shadow-blue-600/20" disabled={!comment.trim()}>
-                                    Post Comment
+                            <div className="flex gap-8">
+                                <Button onClick={submitComment} className="flex-1 h-20 bg-blue-600 hover:bg-black border border-blue-500/50 hover:border-white/20 shadow-2xl font-black uppercase tracking-[0.4em] text-[11px] rounded-[1.8rem]" disabled={!comment.trim()}>
+                                    Commit log
                                 </Button>
-                                <Button onClick={() => setShowCommentModal(false)} variant="ghost" className="h-12 px-6 text-slate-400 font-bold">
-                                    Cancel
-                                </Button>
+                                <button onClick={() => setShowCommentModal(false)} className="px-12 text-slate-500 font-black uppercase tracking-widest text-[10px] hover:text-white transition-colors">
+                                    Abort
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Stats View */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Performance Metrics View */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 relative z-10">
                 {stats.map((stat, i) => (
-                    <Card key={i} className="hover:border-blue-200 transition-all group overflow-hidden">
-                        <CardContent className="p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center", stat.bg)}>
-                                    <stat.icon className={cn("h-6 w-6", stat.color)} />
+                    <Card key={i} className="border border-white/10 shadow-[0_32px_128px_-16px_rgba(0,0,0,0.4)] hover:shadow-blue-500/10 transition-all duration-1000 group overflow-hidden rounded-[3rem] bg-white/[0.03] backdrop-blur-3xl relative">
+                        <div className={cn("absolute bottom-0 left-0 h-2 transition-all duration-1000 w-0 group-hover:w-full", stat.color.replace('text-', 'bg-'))} />
+                        <CardContent className="p-12">
+                            <div className="flex items-center justify-between mb-10">
+                                <div className={cn("h-20 w-20 rounded-[1.8rem] flex items-center justify-center transition-all duration-1000 border border-white/5 group-hover:scale-110", stat.bg.replace('50/50', 'white/10'))}>
+                                    <stat.icon className={cn("h-10 w-10", stat.color)} />
                                 </div>
-                                <span className="text-2xl font-black text-slate-900 tracking-tighter">{stat.value}</span>
+                                <div className="text-right">
+                                    <span className="text-5xl font-black text-white tracking-tighter leading-none">{stat.value}</span>
+                                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mt-3 opacity-60 group-hover:opacity-100 transition-opacity">{stat.label}</p>
+                                </div>
                             </div>
-                            <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">{stat.label}</h4>
+                            <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div
+                                    className={cn("h-full transition-all duration-[2000ms] delay-500", stat.color.replace('text-', 'bg-'))}
+                                    style={{ width: `${(stat.value / (requests.length || 1)) * 100}%` }}
+                                />
+                            </div>
                         </CardContent>
-                        <div className={cn("h-1.5 w-full bg-slate-100", stat.bg.replace('bg-', 'bg-opacity-20 '))} >
-                            <div className={cn("h-full", stat.color.replace('text-', 'bg-'))} style={{ width: `${(stat.value / (requests.length || 1)) * 100}%` }} />
-                        </div>
                     </Card>
                 ))}
             </div>
 
-            {/* Content Area */}
-            <Card className="shadow-lg border-slate-200 overflow-hidden">
-                <CardHeader className="bg-white border-b border-slate-100 py-8 px-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div>
-                            <CardTitle className="text-2xl font-black text-slate-900">Pending Actions</CardTitle>
-                            <CardDescription className="text-slate-500 font-medium mt-1">Operational view of all incoming support requests.</CardDescription>
+            {/* Registry Oversight Center */}
+            <Card className="shadow-[0_64px_256px_-32px_rgba(0,0,0,0.6)] border border-white/10 rounded-[4rem] overflow-hidden bg-white/[0.02] backdrop-blur-3xl relative z-10">
+                <CardHeader className="bg-transparent border-b border-white/5 py-20 px-20">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-16">
+                        <div className="max-w-2xl">
+                            <div className="flex items-center gap-4 mb-6">
+                                <div className="h-3 w-3 bg-blue-500 rounded-full animate-pulse shadow-[0_0_20px_rgba(59,130,246,0.6)]" />
+                                <span className="text-[10px] font-black text-blue-400 uppercase tracking-[0.6em]">Live Database Protocol v4.0</span>
+                            </div>
+                            <CardTitle className="text-6xl font-black text-white tracking-tighter leading-[0.9] uppercase">Operational <br /><span className="text-blue-600">Overview</span></CardTitle>
+                            <CardDescription className="text-slate-400 font-bold mt-6 text-2xl leading-relaxed tracking-tight">Managing institutional petition logic in priority sequence.</CardDescription>
                         </div>
-                        <div className="flex items-center gap-4">
-                            <div className="relative group">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
+                        <div className="flex items-center gap-8">
+                            <div className="relative group/search">
+                                <Search className="absolute left-10 top-1/2 -translate-y-1/2 h-8 w-8 text-slate-600 group-focus-within/search:text-blue-500 transition-all duration-500" />
                                 <input
                                     type="text"
-                                    placeholder="Find USN or Name..."
-                                    className="pl-12 pr-6 py-3 h-12 w-80 text-sm border-2 border-slate-100 rounded-2xl focus:border-blue-600/20 focus:bg-white bg-slate-50/50 focus:outline-none transition-all font-medium text-slate-700"
+                                    placeholder="Universal USN ID..."
+                                    className="pl-24 pr-12 py-8 h-24 w-[420px] text-xl border border-white/5 rounded-[2.5rem] focus:border-blue-500/20 focus:bg-white/[0.05] bg-white/[0.02] focus:outline-none transition-all font-black text-white placeholder:text-slate-800 tracking-tight shadow-2xl"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
                             </div>
-                            <Button variant="outline" size="icon" className="h-12 w-12 border-2 border-slate-100 rounded-2xl hover:bg-slate-50 text-slate-400">
-                                <Filter className="h-5 w-5" />
+                            <Button variant="outline" className="h-24 w-24 border border-white/10 rounded-[2rem] bg-white/5 hover:bg-blue-600 hover:border-transparent text-slate-500 hover:text-white transition-all shadow-2xl group/filter">
+                                <Filter className="h-10 w-10 group-hover:rotate-12 transition-transform" />
                             </Button>
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     {loading ? (
-                        <div className="text-center py-24 flex flex-col items-center">
-                            <div className="h-12 w-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-6 shadow-sm" />
-                            <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Hydrating Records...</p>
+                        <div className="text-center py-52 flex flex-col items-center">
+                            <div className="h-24 w-24 border-[8px] border-blue-600 border-t-transparent rounded-full animate-spin mb-12 shadow-[0_0_60px_rgba(37,99,235,0.2)]" />
+                            <p className="text-slate-700 font-black uppercase text-xs tracking-[1em] animate-pulse">Synchronizing sovereign records...</p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
+                            <table className="w-full text-xl mb-12">
                                 <thead>
-                                    <tr className="bg-slate-50/50 text-slate-400 font-black text-[10px] uppercase tracking-[0.2em] border-b border-slate-100">
-                                        <th className="px-8 py-5 text-left font-black">Lifecycle</th>
-                                        <th className="px-8 py-5 text-left font-black">Identity</th>
-                                        <th className="px-8 py-5 text-left font-black">Operational Status</th>
-                                        <th className="px-8 py-5 text-left font-black">Logged On</th>
-                                        <th className="px-8 py-5 text-right font-black">Command</th>
+                                    <tr className="bg-white/[0.01] text-slate-600 font-black text-xs uppercase tracking-[0.5em] border-b border-white/5">
+                                        <th className="px-20 py-12 text-left">Lifecycle ID</th>
+                                        <th className="px-20 py-12 text-left">Profile Identity</th>
+                                        <th className="px-20 py-12 text-left">Workflow State</th>
+                                        <th className="px-20 py-12 text-left">Logged Date</th>
+                                        <th className="px-20 py-12 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-white/5">
                                     {filteredRequests.map((req) => (
-                                        <tr key={req.id} className="hover:bg-blue-50/20 transition-all duration-300 group">
-                                            <td className="px-8 py-6">
-                                                <div className="font-black text-blue-700 uppercase tracking-tighter">{req.usn}</div>
+                                        <tr key={req.id} className="hover:bg-blue-600/[0.03] transition-all duration-700 group cursor-default">
+                                            <td className="px-20 py-14">
+                                                <div className="font-black text-blue-500 uppercase tracking-tighter text-3xl group-hover:scale-110 transition-all duration-500 origin-left">{req.usn}</div>
                                             </td>
-                                            <td className="px-8 py-6">
-                                                <div className="font-bold text-slate-900 leading-tight">{req.name}</div>
-                                                <div className="text-[11px] text-slate-400 font-bold uppercase tracking-tighter mt-1">{req.email}</div>
+                                            <td className="px-20 py-14">
+                                                <div className="font-black text-white leading-none text-2xl uppercase tracking-tighter">{req.name}</div>
+                                                <div className="text-xs text-slate-500 font-black uppercase tracking-[0.2em] mt-4 opacity-40 group-hover:opacity-100 transition-opacity">{req.email}</div>
                                             </td>
-                                            <td className="px-8 py-6">
-                                                <span className={cn("px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border", getStatusStyles(req.status))}>
+                                            <td className="px-20 py-14">
+                                                <span className={cn("px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.4em] border shadow-2xl transition-all duration-700 group-hover:ring-8 group-hover:ring-current/5", getStatusStyles(req.status))}>
                                                     {req.status}
                                                 </span>
                                             </td>
-                                            <td className="px-8 py-6">
-                                                <div className="text-slate-400 font-bold text-xs font-mono">{new Date(req.created_at).toLocaleDateString()}</div>
+                                            <td className="px-20 py-14">
+                                                <div className="text-slate-600 font-black text-sm uppercase tracking-[0.3em] opacity-40 group-hover:opacity-100 transition-opacity">{new Date(req.created_at).toLocaleDateString()}</div>
                                             </td>
-                                            <td className="px-8 py-6 text-right">
-                                                <div className="flex items-center justify-end gap-3">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-white shadow-sm border border-transparent hover:border-blue-100 transition-all rounded-xl"
+                                            <td className="px-20 py-14 text-right">
+                                                <div className="flex items-center justify-end gap-10">
+                                                    <button
+                                                        className="h-20 w-20 text-slate-700 hover:text-white bg-white/5 hover:bg-blue-600 border border-white/5 hover:border-transparent transition-all duration-500 rounded-3xl shadow-3xl hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.4)] relative overflow-hidden"
                                                         onClick={() => handleViewDetails(req)}
                                                     >
-                                                        <Eye className="h-5 w-5" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-white shadow-sm border border-transparent hover:border-blue-100 transition-all rounded-xl"
+                                                        <Eye className="h-10 w-10 mx-auto relative z-10" />
+                                                    </button>
+                                                    <button
+                                                        className="h-20 w-20 text-slate-700 hover:text-white bg-white/5 hover:bg-blue-600 border border-white/5 hover:border-transparent transition-all duration-500 rounded-3xl shadow-3xl hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.4)] relative overflow-hidden"
                                                         onClick={() => handleAddComment(req)}
                                                     >
-                                                        <MessageSquare className="h-5 w-5" />
-                                                    </Button>
+                                                        <MessageSquare className="h-10 w-10 mx-auto relative z-10" />
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -416,12 +444,12 @@ export default function AdminDashboard() {
                                 </tbody>
                             </table>
                             {filteredRequests.length === 0 && (
-                                <div className="text-center py-20 bg-slate-50/20">
-                                    <div className="h-16 w-16 bg-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-sm border border-slate-100">
-                                        <Search className="h-8 w-8 text-slate-200" />
+                                <div className="text-center py-60 bg-white/[0.01]">
+                                    <div className="h-48 w-48 bg-white/5 rounded-[5rem] flex items-center justify-center mx-auto mb-12 shadow-inner border border-white/5 animate-pulse">
+                                        <Search className="h-24 w-24 text-slate-800" />
                                     </div>
-                                    <h3 className="text-lg font-bold text-slate-900">No matching requests</h3>
-                                    <p className="text-slate-400 font-medium px-4">Your search didn't return any results in our current database.</p>
+                                    <h3 className="text-5xl font-black text-white tracking-tighter uppercase leading-none">Query Result Empty</h3>
+                                    <p className="text-slate-700 font-black mt-8 text-xs uppercase tracking-[0.8em]">No matching identity sectors found in global buffer</p>
                                 </div>
                             )}
                         </div>
