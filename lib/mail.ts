@@ -3,23 +3,19 @@ import nodemailer from 'nodemailer'
 export async function sendNotificationEmail(to: string, name: string, status: string, comments: string) {
     console.log(`[Mail] Attempting to send email to ${to}...`)
 
+    // Ensure these are defined in your .env file
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
         console.error('[Mail] ERROR: EMAIL_USER or EMAIL_PASS not found in environment variables.')
-        console.log('[Mail] Current process.env keys:', Object.keys(process.env).filter(k => k.includes('EMAIL')))
         return { success: false, error: 'Environment variables missing' }
     }
 
     const transporter = nodemailer.createTransport({
         host: 'smtp.gmail.com',
         port: 587,
-        tls: {
-            rejectUnauthorized: true,
-            minVersion: 'TLSv1.2'
-        },
-        secure: true, // use SSL
+        secure: false, // Must be false for port 587
         auth: {
-            user: "sanuthbibin@gmail.com",
-            pass: "nssc crrp ullr jpct",
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
         },
     })
 
