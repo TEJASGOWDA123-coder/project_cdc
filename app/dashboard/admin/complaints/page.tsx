@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Search, Filter, Eye, MessageSquare, X, FileText, ExternalLink } from "lucide-react"
+import { Search, Filter, Eye, MessageSquare, X, FileText, ExternalLink, Trash, FileDown, CheckSquare, Square } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Comment {
@@ -34,6 +34,8 @@ export default function AdminComplaintsPage() {
     const [showCommentModal, setShowCommentModal] = useState(false)
     const [comment, setComment] = useState("")
     const [activeComments, setActiveComments] = useState<Comment[]>([])
+    const [selectedIds, setSelectedIds] = useState<string[]>([])
+    const [isDeleting, setIsDeleting] = useState(false)
 
     useEffect(() => {
         fetchRequests()
@@ -109,6 +111,110 @@ export default function AdminComplaintsPage() {
         } catch (error) {
             console.error('Error submitting comment:', error)
         }
+    }
+
+    const deleteRequest = async (id: string) => {
+        if (!confirm('Are you sure you want to delete this specific request? This action cannot be undone.')) return
+
+        setIsDeleting(true)
+        try {
+            const response = await fetch(`/api/requests/${id}`, {
+                method: 'DELETE'
+            })
+
+            if (response.ok) {
+                setRequests(prev => prev.filter(req => req.id !== id))
+                setSelectedIds(prev => prev.filter(selectedId => selectedId !== id))
+                if (selectedRequest?.id === id) {
+                    setShowDetailsModal(false)
+                    setSelectedRequest(null)
+                }
+            } else {
+                alert('Failed to delete request')
+            }
+        } catch (error) {
+            console.error('Error deleting request:', error)
+            alert('Error deleting request')
+        } finally {
+            setIsDeleting(false)
+        }
+    }
+
+    const bulkDelete = async () => {
+        if (!confirm(`Are you sure you want to delete ${selectedIds.length} requests? This action cannot be undone.`)) return
+
+        setIsDeleting(true)
+        try {
+            const response = await fetch('/api/requests/bulk-delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids: selectedIds })
+            })
+
+            const data = await response.json()
+
+            if (response.ok) {
+                setRequests(prev => prev.filter(req => !selectedIds.includes(req.id)))
+                setSelectedIds([])
+            } else {
+                alert(data.error || 'Failed to delete requests')
+            }
+        } catch (error) {
+            console.error('Error deleting requests:', error)
+            alert('Error deleting requests')
+        } finally {
+            setIsDeleting(false)
+        }
+    }
+
+    const toggleSelection = (id: string) => {
+        setSelectedIds(prev => 
+            prev.includes(id) 
+                ? prev.filter(i => i !== id) 
+                : [...prev, id]
+        )
+    }
+
+    const toggleAll = () => {
+        if (selectedIds.length === filteredRequests.length) {
+            setSelectedIds([])
+        } else {
+            setSelectedIds(filteredRequests.map(req => req.id))
+        }
+    }
+
+    const exportCSV = () => {
+        // Define headers
+        const headers = ["ID", "Name", "USN", "Email", "Phone", "Reason", "Status", "File URL", "Submitted At"]
+        
+        // Map data to rows
+        const rows = requests.map(req => [
+            req.id,
+            req.name,
+            req.usn,
+            req.email,
+            req.phone,
+            `"${req.reason.replace(/"/g, '""')}"`, // Escape quotes in reason
+            req.status,
+            req.file_url ? `${window.location.origin}${req.file_url}` : "N/A",
+            new Date(req.created_at).toLocaleString()
+        ])
+
+        // Combine headers and rows
+        const csvContent = [
+            headers.join(","), 
+            ...rows.map(row => row.join(","))
+        ].join("\n")
+
+        // Create blob and download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement("a")
+        link.setAttribute("href", url)
+        link.setAttribute("download", `complaints_export_${new Date().toISOString().split('T')[0]}.csv`)
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
     }
 
     const getStatusStyles = (status: string) => {
@@ -303,6 +409,26 @@ export default function AdminComplaintsPage() {
                             <CardDescription className="text-slate-500 font-medium mt-1">Full database of all student petitions and block requests.</CardDescription>
                         </div>
                         <div className="flex items-center gap-4">
+                            {selectedIds.length > 0 && (
+                                <Button 
+                                    onClick={bulkDelete}
+                                    variant="destructive"
+                                    className="h-12 border-2 border-red-100 rounded-2xl shadow-sm text-white font-bold gap-2 animate-in zoom-in-50 duration-200"
+                                >
+                                    <Trash className="h-4 w-4" />
+                                    Delete {selectedIds.length} Selected
+                                </Button>
+                            )}
+                            
+                            <Button
+                                onClick={exportCSV} 
+                                variant="outline"
+                                className="h-12 border-2 border-slate-100 rounded-2xl hover:bg-slate-50 text-slate-600 font-bold gap-2"
+                            >
+                                <FileDown className="h-4 w-4" />
+                                Export CSV
+                            </Button>
+
                             <div className="relative group">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
                                 <input
@@ -330,16 +456,37 @@ export default function AdminComplaintsPage() {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="bg-slate-50/50 text-slate-400 font-black text-[10px] uppercase tracking-[0.2em] border-b border-slate-100">
+                                        <th className="px-8 py-5 text-left font-black w-16">
+                                            <button onClick={toggleAll} className="hover:text-blue-600 transition-colors">
+                                                {selectedIds.length > 0 && selectedIds.length === filteredRequests.length ? (
+                                                    <CheckSquare className="h-5 w-5 text-blue-600" />
+                                                ) : (
+                                                    <Square className="h-5 w-5" />
+                                                )}
+                                            </button>
+                                        </th>
                                         <th className="px-8 py-5 text-left font-black">Lifecycle</th>
                                         <th className="px-8 py-5 text-left font-black">Identity</th>
                                         <th className="px-8 py-5 text-left font-black">Current Status</th>
                                         <th className="px-8 py-5 text-left font-black">Registered On</th>
-                                        <th className="px-8 py-5 text-right font-black">Inspect</th>
+                                        <th className="px-8 py-5 text-right font-black">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {filteredRequests.map((req) => (
                                         <tr key={req.id} className="hover:bg-blue-50/20 transition-all duration-300 group">
+                                            <td className="px-8 py-6">
+                                                <button 
+                                                    onClick={(e) => { e.stopPropagation(); toggleSelection(req.id); }} 
+                                                    className="text-slate-300 hover:text-blue-600 transition-colors"
+                                                >
+                                                    {selectedIds.includes(req.id) ? (
+                                                        <CheckSquare className="h-5 w-5 text-blue-600" />
+                                                    ) : (
+                                                        <Square className="h-5 w-5" />
+                                                    )}
+                                                </button>
+                                            </td>
                                             <td className="px-8 py-6">
                                                 <div className="font-black text-blue-700 uppercase tracking-tighter">{req.usn}</div>
                                             </td>
@@ -362,8 +509,18 @@ export default function AdminComplaintsPage() {
                                                         size="icon"
                                                         className="h-10 w-10 text-slate-400 hover:text-blue-600 hover:bg-white shadow-sm border border-transparent hover:border-blue-100 transition-all rounded-xl"
                                                         onClick={() => handleViewDetails(req)}
+                                                        title="View Details"
                                                     >
                                                         <Eye className="h-5 w-5" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-10 w-10 text-slate-400 hover:text-red-600 hover:bg-red-50 shadow-sm border border-transparent hover:border-red-100 transition-all rounded-xl"
+                                                        onClick={(e) => { e.stopPropagation(); deleteRequest(req.id); }}
+                                                        title="Delete Request"
+                                                    >
+                                                        <Trash className="h-5 w-5" />
                                                     </Button>
                                                 </div>
                                             </td>
