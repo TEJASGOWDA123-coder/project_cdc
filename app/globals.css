@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Modern White & Blue Palette */
+  --background: #f8fafc;
+  /* slate-50 */
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  /* slate-900 */
+
+  /* Accent Colors (Blue focused) */
+  --primary: #2563eb;
+  /* Blue-600 */
+  --primary-foreground: #ffffff;
+  --secondary: #eff6ff;
+  /* Blue-50 */
+  --secondary-foreground: #1e40af;
+  /* Blue-800 */
+  --accent: #f1f5f9;
+  /* Slate-100 */
+  --accent-foreground: #0f172a;
+
+  /* Status Colors */
+  --status-success: #10b981;
+  /* Emerald-500 */
+  --status-warning: #f59e0b;
+  /* Amber-500 */
+  --status-error: #ef4444;
+  /* Red-500 */
+  --status-info: #0ea5e9;
+  /* Sky-500 */
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-error: var(--status-error);
+  --color-info: var(--status-info);
+
+  --font-sans: var(--font-sans);
+
+  /* New Shadow Utilities */
+  --shadow-soft-sm: var(--shadow-sm);
+  --shadow-soft-md: var(--shadow-md);
+  --shadow-soft-lg: var(--shadow-lg);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keeping utility names for compatibility but changing styles to match new theme */
+.neu-flat {
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  border: 1px solid #e2e8f0;
+  /* slate-200 */
+  border-radius: 0.75rem;
+}
+
+.neu-pressed {
+  background: var(--surface);
+  box-shadow: none;
+  border: 1px solid var(--primary);
+  border-radius: 0.75rem;
+}
+
+.neu-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.neu-icon-btn:hover {
+  background: var(--secondary);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.neu-input {
+  background: var(--surface);
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.neu-input:focus {
+  border-color: var(--primary);
+  ring: 4px;
+  ring-color: rgba(37, 99, 235, 0.1);
 }
