@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Home, FileText, Shield, FolderGit2, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -21,6 +21,16 @@ interface SidebarProps {
 
 export function Sidebar({ role }: SidebarProps) {
     const pathname = usePathname()
+    const router = useRouter()
+
+    const handleLogout = async () => {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' })
+            router.push('/login')
+        } catch (error) {
+            console.error('Logout failed', error)
+        }
+    }
 
     const links: Record<UserRole, SidebarLink[]> = {
         student: [
@@ -28,7 +38,8 @@ export function Sidebar({ role }: SidebarProps) {
         ],
         admin: [
             { href: "/dashboard/admin", label: "Overview", icon: Home },
-            { href: "/dashboard/admin/complaints", label: "All Complaints", icon: FolderGit2, spacer: true },
+            { href: "/dashboard/admin/complaints", label: "Complaints Reg.", icon: FolderGit2 },
+            { href: "/dashboard/admin/users", label: "Access Control", icon: Shield, spacer: true },
         ],
         "super-admin": [
             { href: "/dashboard/super-admin", label: "Overview", icon: Home },
@@ -39,39 +50,36 @@ export function Sidebar({ role }: SidebarProps) {
     const currentLinks = links[role] || []
 
     return (
-        <div className="h-screen w-72 bg-[#050914] border-r border-white/5 p-8 flex flex-col fixed left-0 top-0 z-40 hidden md:flex shadow-[4px_0_64px_rgba(0,0,0,0.4)] relative overflow-hidden">
-            {/* Sidebar Decorative Background */}
-            <div className="absolute inset-0 opacity-[0.02] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#3b82f6 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
-
-            <div className="mb-16 flex items-center gap-5 px-2 relative z-10">
-                <div className="h-14 w-14 rounded-[1.5rem] bg-blue-600 flex items-center justify-center text-white font-black shadow-[0_0_30px_rgba(59,130,246,0.5)] animate-pulse">
+        <div className="h-screen w-72 bg-white border-r border-slate-200 p-8 flex flex-col fixed left-0 top-0 z-40 hidden md:flex shadow-xl shadow-slate-200/50">
+            <div className="mb-12 flex items-center gap-4 px-2">
+                <div className="h-12 w-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-600/30">
                     C
                 </div>
                 <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-tighter text-white leading-none uppercase">CDC Portal</span>
-                    <span className="text-[9px] font-extrabold text-blue-500 uppercase tracking-[0.5em] mt-2 opacity-80">Infrastructure</span>
+                    <span className="text-xl font-bold tracking-tight text-slate-900 leading-none">CDC Portal</span>
+                    <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest mt-1.5">Admin Console</span>
                 </div>
             </div>
 
-            <nav className="flex-1 space-y-3 relative z-10">
+            <nav className="flex-1 space-y-2">
                 {currentLinks.map((link) => {
                     const Icon = link.icon
                     const isActive = pathname === link.href
                     return (
-                        <div key={link.label} className={cn(link.spacer && "mt-12")}>
+                        <div key={link.label} className={cn(link.spacer && "mt-8")}>
                             {link.spacer && (
-                                <p className="px-6 mb-4 text-[10px] font-black text-slate-600 uppercase tracking-[0.5em]">Executive Access</p>
+                                <p className="px-4 mb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">Management</p>
                             )}
                             <Link href={link.href}>
                                 <span
                                     className={cn(
-                                        "flex items-center gap-5 px-6 py-4.5 rounded-[1.5rem] transition-all duration-500 font-black text-[11px] uppercase tracking-widest",
+                                        "flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 font-bold text-sm",
                                         isActive
-                                            ? "bg-blue-600 text-white shadow-[0_16px_32px_-8px_rgba(59,130,246,0.4)] translate-x-1 border border-blue-400/20"
-                                            : "text-slate-500 hover:bg-white/5 hover:text-white hover:translate-x-1 border border-transparent hover:border-white/5"
+                                            ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20 translate-x-1"
+                                            : "text-slate-500 hover:bg-slate-50 hover:text-blue-600 hover:translate-x-1"
                                     )}
                                 >
-                                    <Icon className={cn("h-6 w-6 transition-transform duration-500", isActive ? "text-white scale-110" : "text-slate-600")} />
+                                    <Icon className={cn("h-5 w-5", isActive ? "text-white" : "text-slate-400")} />
                                     {link.label}
                                 </span>
                             </Link>
@@ -80,12 +88,17 @@ export function Sidebar({ role }: SidebarProps) {
                 })}
             </nav>
 
-            <div className="mt-auto pt-8 border-t border-white/5 relative z-10">
-                <Button variant="ghost" className="w-full h-16 justify-start gap-4 text-rose-500 hover:text-white hover:bg-rose-600/10 font-black px-6 rounded-2xl border border-transparent hover:border-rose-500/20 uppercase tracking-[0.2em] text-[10px] transition-all">
+            <div className="mt-auto pt-8 border-t border-slate-100">
+                <Button 
+                    variant="ghost" 
+                    onClick={handleLogout}
+                    className="w-full h-14 justify-start gap-3 text-slate-400 hover:text-red-600 hover:bg-red-50 font-bold px-4 rounded-2xl transition-all"
+                >
                     <LogOut className="h-5 w-5" />
-                    Terminate Session
+                    Sign Out
                 </Button>
             </div>
         </div>
     )
 }
+

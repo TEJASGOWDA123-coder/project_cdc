@@ -116,3 +116,59 @@ export async function GET(
         )
     }
 }
+
+export async function DELETE(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const { id } = await params
+        const { unlink } = await import('fs/promises')
+        const path = await import('path')
+
+        // 1. Get request to find file_url
+        const stmt = db.prepare('SELECT file_url FROM block_requests WHERE id = ?')
+        const requestData = stmt.get(id) as { file_url?: string } | undefined
+
+        if (!requestData) {
+            return NextResponse.json(
+                { error: 'Request not found' },
+                { status: 404 }
+            )
+        }
+
+        // 2. Delete file if exists
+        if (requestData.file_url) {
+            const fileName = requestData.file_url.split('/uploads/')[1]
+            if (fileName) {
+                const filePath = path.join(process.cwd(), 'public', 'uploads', fileName)
+                try {
+                    await unlink(filePath)
+                } catch (err) {
+                    console.error('Error deleting file:', err)
+                    // Continue deletion of record even if file deletion fails
+                }
+            }
+        }
+
+        // 3. Delete from database (comments should be handled if foreign keys cascade, otherwise delete manually)
+        // Check if comments exist and delete them first
+        const deleteComments = db.prepare('DELETE FROM comments WHERE request_id = ?')
+        deleteComments.run(id)
+
+        const deleteAudit = db.prepare('DELETE FROM audit_logs WHERE request_id = ?')
+        deleteAudit.run(id)
+        
+        const deleteRequest = db.prepare('DELETE FROM block_requests WHERE id = ?')
+        deleteRequest.run(id)
+
+        return NextResponse.json({ success: true, message: 'Request deleted successfully' })
+
+    } catch (error) {
+        console.error('Error deleting request:', error)
+        return NextResponse.json(
+            { error: 'Failed to delete request' },
+            { status: 500 }
+        )
+    }
+}

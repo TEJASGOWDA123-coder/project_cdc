@@ -1,36 +1,44 @@
-
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { decrypt } from '@/lib/auth'
 
-export function proxy(request: NextRequest) {
-    const session = request.cookies.get('session')
-    const { pathname } = request.nextUrl
+export async function proxy(request: NextRequest) {
+    const session = request.cookies.get('session')?.value
+    const path = request.nextUrl.pathname
 
-    // Protect all dashboard routes
-    if (pathname.startsWith('/dashboard')) {
-        if (!session) {
-            return NextResponse.redirect(new URL('/login', request.url))
-        }
-
+    // 1. Decrypt session if exists
+    let user = null
+    if (session) {
         try {
-            const userData = JSON.parse(session.value)
-
-            // Check for specific role access
-            if (pathname.startsWith('/dashboard/super-admin') && userData.role !== 'SUPER_ADMIN') {
-                return NextResponse.redirect(new URL('/dashboard/admin', request.url))
+            const payload = await decrypt(session)
+            if (payload && payload.expires > Date.now()) {
+                user = payload.user
             }
+        } catch (error) {
+            // Invalid session
+        }
+    }
 
-            if (pathname.startsWith('/dashboard/admin') && userData.role !== 'ADMIN' && userData.role !== 'SUPER_ADMIN') {
-                return NextResponse.redirect(new URL('/login', request.url))
-            }
-        } catch (e) {
+    // 2. Protect Admin Routes
+    if (path.startsWith('/dashboard')) {
+        if (!user) {
             return NextResponse.redirect(new URL('/login', request.url))
         }
+        
+        // Role Checks
+        if (path.startsWith('/dashboard/super-admin') && user.role !== 'super-admin') {
+             return NextResponse.redirect(new URL('/dashboard/admin', request.url))
+        }
+    }
+
+    // 3. Redirect authenticated users away from login
+    if (path === '/login' && user) {
+        return NextResponse.redirect(new URL('/dashboard/admin', request.url))
     }
 
     return NextResponse.next()
 }
 
 export const config = {
-    matcher: ['/dashboard/:path*', '/api/requests/:path*'],
+    matcher: ['/dashboard/:path*', '/login'],
 }
